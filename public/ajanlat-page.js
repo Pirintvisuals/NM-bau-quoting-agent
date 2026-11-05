@@ -293,7 +293,9 @@
     var price = el("div", "price");
     price.appendChild(el("span", "price-label", o.floor ? t.priceFloor : t.price));
     price.appendChild(el("span", "price-value", o.quote_formatted));
-    var note = o.basis === "labour" ? t.basisLabour : o.basis === "turnkey" ? t.basisTurnkey : null;
+    // No note under a labour-only price: spelling out "VAT-free, labour only,
+    // no materials" on the estimate scared people off booking the site visit.
+    var note = o.basis === "turnkey" ? t.basisTurnkey : null;
     if (note) price.appendChild(el("span", "price-note", note));
     card.appendChild(price);
 
