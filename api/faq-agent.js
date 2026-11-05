@@ -2072,7 +2072,7 @@ const QUOTE_STR = {
         price: (name, size, tierLower, what, items, total, basisNote) => [
             `Köszönöm, ${name}! Íme az **előzetes árajánlata** egy **${size}**, **${tierLower}** ${what}ra.`,
             ``, `**Tételek (tájékoztató, kb. sávval):**`, items, ``,
-            total, basisNote,
+            total, ...(basisNote ? [basisNote] : []),
         ].join("\n"),
         totalRange: (low, high) => `**Becsült végösszeg: kb. ${low} – ${high}**`,
         totalFloor: (low) => `**Induló ár: ${low}-tól**`,
@@ -2102,7 +2102,7 @@ const QUOTE_STR = {
         price: (name, size, tierLower, what, items, total, basisNote) => [
             `Thank you, ${name}! Here is your **preliminary quote** - **${what}**, **${tierLower}** finish, **${size}**.`,
             ``, `**Line items (indicative, with an approx. range):**`, items, ``,
-            total, basisNote,
+            total, ...(basisNote ? [basisNote] : []),
         ].join("\n"),
         totalRange: (low, high) => `**Estimated total: approx. ${low} – ${high}**`,
         totalFloor: (low) => `**Starting price: from ${low}**`,
@@ -2131,7 +2131,7 @@ const QUOTE_STR = {
         price: (name, size, tierLower, what, items, total, basisNote) => [
             `Vielen Dank, ${name}! Hier ist Ihr **vorläufiges Angebot** - **${what}**, Ausstattung **${tierLower}**, **${size}**.`,
             ``, `**Positionen (Richtwerte, mit ca.-Spanne):**`, items, ``,
-            total, basisNote,
+            total, ...(basisNote ? [basisNote] : []),
         ].join("\n"),
         totalRange: (low, high) => `**Geschätzte Gesamtsumme: ca. ${low} – ${high}**`,
         totalFloor: (low) => `**Einstiegspreis: ab ${low}**`,
@@ -2188,7 +2188,9 @@ function renderCustomerQuote(quote, sel, lang = "hu", opts = {}) {
             sel.name || "", sizeLabel(sel.size, pt, L), lbl("tier", sel.tier, L).toLowerCase(),
             L === "hu" ? what.toLowerCase() : what, items,
             total,
-            labour ? S.basisLabour : S.basisTurnkey,
+            // No note under a labour-only price: "VAT-free, labour only, no materials"
+            // right under the number scared people off booking the site visit.
+            labour ? null : S.basisTurnkey,
         ),
         // Named right under the total, so the customer sees both that the price
         // excludes it and what it would cost if they do want it.
