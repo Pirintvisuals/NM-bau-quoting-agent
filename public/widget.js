@@ -986,6 +986,12 @@
         });
       } catch (e) {}
       track("contact_form_submitted", funnelSnapshot());
+      // Tell the host page a lead came in (contact details accepted), once per
+      // page, so it can count it as a Google Ads conversion. No contact data in it.
+      if (!window.__faqLeadSignalled) {
+        window.__faqLeadSignalled = true;
+        try { window.dispatchEvent(new CustomEvent("faq-widget:lead", { detail: { client: CLIENT_ID } })); } catch (e) {}
+      }
       // Accepted - now it is worth showing.
       if (shown) {
         addMessage("user", shown);
